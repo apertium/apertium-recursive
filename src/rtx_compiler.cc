@@ -1532,7 +1532,11 @@ RTXCompiler::makePattern(int ruleid)
     }
     else
     {
-      vector<UString> lems = collections[lem.substr(1)];
+      auto key = lem.substr(1);
+      if (collections.find(key) == collections.end()) {
+        die("Unknown lemma list ["_u + key + "]"_u);
+      }
+      vector<UString> lems = collections[key];
       vector<PatternElement*> el;
       for(unsigned int j = 0; j < lems.size(); j++)
       {

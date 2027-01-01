@@ -2457,6 +2457,14 @@ RTXCompiler::processRules()
       }
       else
       {
+        const auto& patternName = rule->result[patidx];
+        auto tagOrder = outputRules.find(patternName);
+        if(tagOrder != outputRules.end() && tagOrder->second.size() == 1 &&
+           tagOrder->second[0] == "%"_u)
+        {
+          die("Tag-copy pattern '"_u + patternName +
+              "' requires an existing input element. Use an explicit tag order for a new chunk."_u);
+        }
         OutputChunk* ch = new OutputChunk;
         ch->mode = "#"_u;
         ch->pos = 0;
@@ -2473,7 +2481,7 @@ RTXCompiler::processRules()
         ch->conjoined = false;
         ch->interpolated = false;
         ch->nextConjoined = false;
-        ch->pattern = rule->result[patidx];
+        ch->pattern = patternName;
         currentSurface = APPENDSURFACE;
         comp += processOutputChunk(ch);
         if(rule->output_sl.size() > patidx && rule->output_sl[patidx] != NULL)
